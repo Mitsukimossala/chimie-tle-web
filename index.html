@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Chimie Tle · NumWorks</title>
+<meta name="theme-color" content="#060a14">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#12305a,#060a14 60%);font-family:system-ui,sans-serif;color:#cfe3ff;display:flex;flex-direction:column;align-items:center}
+h1{font-size:15px;letter-spacing:3px;color:#38bdf8;margin:12px 0 2px}
+p.s{font-size:12px;opacity:.6;margin:0 0 10px}
+.calc{width:min(380px,96vw);background:linear-gradient(#f4f5f7,#d9dce2);border-radius:28px 28px 46px 46px;padding:16px 14px 22px;box-shadow:0 20px 60px #0009}
+.scr{background:#111;border-radius:6px;padding:6px;margin-bottom:12px}
+canvas{width:100%;display:block;image-rendering:auto;border-radius:2px}
+.top{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;align-items:center;margin-bottom:10px}
+.dpad{position:relative;width:110px;height:110px;margin:auto;grid-row:span 2}
+.dpad b{position:absolute;background:#ccd0d8;border:1px solid #aab;display:flex;align-items:center;justify-content:center;color:#556;font-size:14px}
+.k{border:0;border-radius:9px;background:#5b6170;color:#fff;font-size:13px;height:32px;box-shadow:0 2px 0 #333a;font-weight:600}
+.k:active,.dpad b:active{filter:brightness(.8);transform:translateY(1px)}
+.l{background:#e7e9ee;color:#333}.y{background:#f5b335;color:#222}.o{background:#ffcf33;color:#222}
+.g{display:grid;gap:7px;margin-top:7px}.g6{grid-template-columns:repeat(6,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.g5 .k{height:38px;font-size:16px;background:#fff;color:#222}
+.g5 .k.exe{background:#ffcf33}
+footer{font-size:11px;opacity:.5;margin:12px;text-align:center}
+</style></head><body>
+<h1>CHIMIE TLE · V2</h1><p class="s">Démo web de l'app NumWorks · clavier PC ou touches</p>
+<div class="calc">
+<div class="scr"><canvas id="c" width="320" height="240"></canvas></div>
+<div class="top">
+ <div style="display:grid;gap:6px"><button class="k l" data-k="12">shift</button><button class="k l" data-k="13">alpha</button></div>
+ <div class="dpad">
+  <b data-k="1" style="left:35px;top:0;width:40px;height:36px;border-radius:18px 18px 4px 4px">▲</b>
+  <b data-k="2" style="left:35px;bottom:0;width:40px;height:36px;border-radius:4px 4px 18px 18px">▼</b>
+  <b data-k="0" style="left:0;top:35px;width:36px;height:40px;border-radius:18px 4px 4px 18px">◀</b>
+  <b data-k="3" style="right:0;top:35px;width:36px;height:40px;border-radius:4px 18px 18px 4px">▶</b>
+  <b data-k="4" style="left:36px;top:36px;width:38px;height:38px;border-radius:50%;background:#e9ecf1">OK</b>
+ </div>
+ <div style="display:grid;gap:6px"><button class="k l" data-k="6" disabled>⌂</button><button class="k l" data-k="5">↩ retour</button></div>
+</div>
+<div class="g g6">
+ <button class="k" data-k="14">x,n,t</button><button class="k" data-k="15">var</button><button class="k" data-k="16">🧰</button><button class="k" data-k="17">⌫</button><button class="k" data-k="18">eˣ</button><button class="k" data-k="19">ln</button>
+ <button class="k" data-k="20">log</button><button class="k" data-k="21">i</button><button class="k" data-k="22">,</button><button class="k" data-k="23">xʸ</button><button class="k" data-k="27">π</button><button class="k" data-k="28">√</button>
+</div>
+<div class="g g5">
+ <button class="k" data-k="30">7</button><button class="k" data-k="31">8</button><button class="k" data-k="32">9</button><button class="k" data-k="33">(</button><button class="k" data-k="34">)</button>
+ <button class="k" data-k="36">4</button><button class="k" data-k="37">5</button><button class="k" data-k="38">6</button><button class="k" data-k="39">×</button><button class="k" data-k="40">÷</button>
+ <button class="k" data-k="42">1</button><button class="k" data-k="43">2</button><button class="k" data-k="44">3</button><button class="k" data-k="45">+</button><button class="k" data-k="46">−</button>
+ <button class="k" data-k="48">0</button><button class="k" data-k="49">.</button><button class="k" data-k="50">×10ˣ</button><button class="k" data-k="71">C</button><button class="k exe" data-k="52">EXE</button>
+</div></div>
+<footer>PC : flèches · Entrée = EXE · Échap = retour · Retour arrière = ⌫ · chiffres, point, e = ×10ˣ</footer>
+<script>
+const fbB=new SharedArrayBuffer(320*240*2),ctlB=new SharedArrayBuffer(4*72),fb=new Uint16Array(fbB),ctl=new Int32Array(ctlB);
+const w=new Worker('worker.js');w.postMessage({fb:fbB,ctl:ctlB});
+function key(k){const h=Atomics.load(ctl,0);ctl[4+(h%64)]=k;Atomics.add(ctl,0,1);Atomics.notify(ctl,0);navigator.vibrate&&navigator.vibrate(8)}
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();key(+b.dataset.k)}));
+const M={ArrowLeft:0,ArrowUp:1,ArrowDown:2,ArrowRight:3,Enter:52,Escape:5,Backspace:17,Delete:71,'.':49,',':49,'-':46,e:50,E:50,'0':48,'1':42,'2':43,'3':44,'4':36,'5':37,'6':38,'7':30,'8':31,'9':32,'+':45,'*':39,'/':40,'(':33,')':34,o:4};
+addEventListener('keydown',e=>{if(e.key in M){e.preventDefault();key(M[e.key])}});
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),img=cx.createImageData(320,240),px=new Uint32Array(img.data.buffer);let last=-1;
+(function loop(){const f=Atomics.load(ctl,1);if(f!==last){last=f;for(let i=0;i<76800;i++){const c=fb[i];px[i]=0xff000000|(((c&31)<<3)<<16)|((((c>>5)&63)<<2)<<8)|((c>>11)<<3)}cx.putImageData(img,0,0)}requestAnimationFrame(loop)})();
+</script></body></html>
